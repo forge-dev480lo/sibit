@@ -29,9 +29,6 @@ require 'json'
 # Copyright:: Copyright (c) 2019 Yegor Bugayenko
 # License:: MIT
 class Sibit
-  # Current version of the library.
-  VERSION = '1.0.snapshot'
-
   # Generate new Bitcon private key.
   def generate
     key = Bitcoin::Key.generate
