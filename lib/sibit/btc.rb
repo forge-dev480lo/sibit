@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Copyright (c) 2019 Yegor Bugayenko
+# Copyright (c) 2019-2020 Yegor Bugayenko
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the 'Software'), to deal
@@ -31,7 +31,7 @@ require_relative 'json'
 # Btc.com API.
 #
 # Author:: Yegor Bugayenko (yegor256@gmail.com)
-# Copyright:: Copyright (c) 2019 Yegor Bugayenko
+# Copyright:: Copyright (c) 2019-2020 Yegor Bugayenko
 # License:: MIT
 class Sibit
   # Btc.com API.
@@ -80,6 +80,49 @@ class Sibit
       hash = json['data']['hash']
       @log.info("The hash of the latest block is #{hash}")
       hash
+    end
+
+    # This method should fetch a Blockchain block and return as a hash.
+    def block(hash)
+      head = Sibit::Json.new(http: @http, log: @log).get(
+        URI("https://chain.api.btc.com/v3/block/#{hash}")
+      )
+      nxt = head['data']['next_block_hash']
+      nxt = nil if nxt == '0000000000000000000000000000000000000000000000000000000000000000'
+      {
+        hash: head['data']['hash'],
+        orphan: head['data']['is_orphan'],
+        next: nxt,
+        previous: head['data']['prev_block_hash'],
+        txns: txns(hash)
+      }
+    end
+
+    private
+
+    def txns(hash)
+      page = 1
+      psize = 50
+      all = []
+      loop do
+        txns = Sibit::Json.new(http: @http, log: @log).get(
+          URI("https://chain.api.btc.com/v3/block/#{hash}/tx?page=#{page}&pagesize=#{psize}")
+        )['data']['list'].map do |t|
+          {
+            hash: t['hash'],
+            outputs: t['outputs'].reject { |o| o['spent_by_tx'] }.map do |o|
+              {
+                address: o['addresses'][0],
+                value: o['value']
+              }
+            end
+          }
+        end
+        all += txns
+        page += 1
+        break if txns.length < psize
+      end
+      all
     end
   end
 end
