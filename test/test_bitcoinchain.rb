@@ -45,10 +45,10 @@ class TestBitcoinchain < Minitest::Test
   def test_fetch_balance
     hash = '1Chain4asCYNnLVbvG6pgCLGBrtzh4Lx4b'
     stub_request(:get, "https://api-r.bitcoinchain.com/v1/address/#{hash}")
-      .to_return(body: '[{"balance": 123}]')
+      .to_return(body: '[{"balance": 5}]')
     sibit = Sibit::Bitcoinchain.new
     satoshi = sibit.balance(hash)
-    assert_equal(123, satoshi)
+    assert_equal(500_000_000, satoshi)
   end
 
   def test_fetch_block

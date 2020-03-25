@@ -52,7 +52,7 @@ class Sibit
     def balance(address)
       Sibit::Json.new(http: @http, log: @log).get(
         URI("https://api-r.bitcoinchain.com/v1/address/#{address}")
-      )[0]['balance']
+      )[0]['balance'] * 100_000_000
     end
 
     # Get recommended fees, in satoshi per byte.
