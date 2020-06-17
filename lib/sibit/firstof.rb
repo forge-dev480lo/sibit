@@ -29,7 +29,7 @@ require_relative 'log'
 # Copyright:: Copyright (c) 2019-2020 Yegor Bugayenko
 # License:: MIT
 class Sibit
-  # Fist of API.
+  # First of API.
   class FirstOf
     # Constructor.
     def initialize(list, log: Sibit::Log.new)
